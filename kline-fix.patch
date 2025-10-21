@@ -1,0 +1,48 @@
+--- a/KlinePage.vue
++++ b/KlinePage.vue
+@@ -1,7 +1,7 @@
+ // ====== 修改1: confirmTrade函数 ======
+ const confirmTrade = () => {
+   try {
+     const currentPriceValue = parseFloat(priceData.value.currentPrice) || basePrice.value
+-    const timestamp = Date.now()
+-    const date = new Date().toISOString().split('T')[0]
++    // 获取最新K线数据的时间戳
++    let timestamp = Date.now()
++    const cacheKey = `${code}_${currentKType.value}_${adjustType.value}`
++    if (dataCache.value[cacheKey] && dataCache.value[cacheKey].length > 0) {
++      const latestData = dataCache.value[cacheKey][dataCache.value[cacheKey].length - 1]
++      timestamp = latestData.timestamp
++    }
++    
++    const date = new Date(timestamp).toISOString().split('T')[0]
+     
+     if (tradeType.value === 'buy') {
+       balance.value = remainingBalance.value
+@@ -2,8 +2,9 @@
+ // ====== 修改2: renderBSMarkers函数 ======
+ const renderBSMarkers = () => {
+   bsMarkers.value.forEach(marker => {
++    // 买入用红色(看涨)，卖出用绿色(看跌)，符合中国股票软件习惯
+     const overlayId = chart.createOverlay({
+       styles: {
+         point: {
+-          color: marker.type === 'buy' ? '#27f307' : '#f30625',
+-          activeColor: marker.type === 'buy' ? '#1fa005' : '#c10519',
++          color: marker.type === 'buy' ? '#f30625' : '#27f307',
++          activeColor: marker.type === 'buy' ? '#c10519' : '#1fa005',
+         }
+       },
+     })
+@@ -3,10 +3,10 @@
+ // ====== 修改3: CSS样式 ======
+ .bs-info-value.buy {
+-  color: #27f307;
++  color: #f30625;
+   font-weight: 500;
+ }
+ .bs-info-value.sell {
+-  color: #f30625;
++  color: #27f307;
+   font-weight: 500;
+ }
